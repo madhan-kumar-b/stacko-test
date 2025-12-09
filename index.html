@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>STACKO - Windows Shortcut Keys Quiz</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <div class="company-name">STACKO</div>
+            <div class="subtitle">Windows Shortcut Keys Quiz</div>
+        </div>
+
+        <!-- Login Screen -->
+        <div id="loginScreen" class="quiz-section active">
+            <div class="start-screen">
+                <div class="instructions">
+                    <h3>🔐 Login to Start Quiz</h3>
+                    <p style="margin-bottom: 20px; color: #666;">Please enter your registered email ID to access the quiz.</p>
+                    <div style="margin: 20px 0;">
+                        <input type="email" id="emailInput" placeholder="Enter your email ID" 
+                               style="width: 100%; padding: 15px; border: 2px solid #e0e0e0; border-radius: 10px; font-size: 1em; outline: none;">
+                        <div id="emailError" style="color: #ef4444; margin-top: 10px; display: none; font-weight: bold;">Invalid email! Access denied.</div>
+                    </div>
+                </div>
+                <button class="btn" onclick="validateEmail()">Sign In</button>
+            </div>
+        </div>
+
+        <!-- Start Screen -->
+        <div id="startScreen" class="quiz-section">
+            <div class="start-screen">
+                <div class="instructions">
+                    <h3>📋 Instructions</h3>
+                    <ul>
+                        <li>This quiz contains 20 questions about Windows shortcut keys</li>
+                        <li>Each question has 4 options - select the correct answer</li>
+                        <li>Click "Next Question" to proceed to the next question</li>
+                        <li>Your score will be displayed at the end</li>
+                        <li>You can review all your answers after completion</li>
+                        <li><strong>⚠️ Camera access is required - only YOUR FACE must be visible throughout the quiz</strong></li>
+                        <li><strong>⚠️ Do not show objects or photos - only your real face will be detected</strong></li>
+                        <li><strong>⚠️ The quiz will automatically end if your face is not detected</strong></li>
+                        <li><strong>⚠️ The website will enter fullscreen mode - do not exit fullscreen during the quiz</strong></li>
+                    </ul>
+                </div>
+                <button class="btn" onclick="startQuiz()">Start Quiz</button>
+            </div>
+        </div>
+
+        <!-- Quiz Screen -->
+        <div id="quizScreen" class="quiz-section">
+            <div class="progress-text">
+                <span id="currentQuestion">1</span> of <span id="totalQuestions">20</span>
+            </div>
+            <div class="progress-bar">
+                <div class="progress-fill" id="progressFill" style="width: 5%"></div>
+            </div>
+
+            <div id="questionContainer"></div>
+
+            <button class="btn" id="nextBtn" onclick="nextQuestion()" disabled>Next Question</button>
+        </div>
+
+        <!-- Results Screen -->
+        <div id="resultsScreen" class="quiz-section">
+            <div class="results">
+                <h2>🎉 Quiz Completed!</h2>
+                <div class="score-display" id="scoreDisplay">0/20</div>
+                <div class="performance" id="performanceText"></div>
+                <div class="answer-review" id="answerReview"></div>
+                <button class="btn" onclick="restartQuiz()">Restart Quiz</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>

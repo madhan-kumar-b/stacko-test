@@ -1,0 +1,915 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>STACKO - Windows Shortcut Keys Quiz</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #6b46c1;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            max-width: 800px;
+            width: 100%;
+            padding: 40px;
+        }
+
+        /* Mobile Responsive Styles */
+        @media screen and (max-width: 768px) {
+            body {
+                padding: 10px;
+            }
+
+            .container {
+                padding: 20px;
+                border-radius: 15px;
+            }
+
+            .company-name {
+                font-size: 2em;
+            }
+
+            .subtitle {
+                font-size: 1em;
+            }
+
+            .question-card {
+                padding: 15px;
+            }
+
+            .question-text {
+                font-size: 1em;
+            }
+
+            .option {
+                padding: 12px 15px;
+                font-size: 0.9em;
+            }
+
+            .btn {
+                padding: 12px 30px;
+                font-size: 1em;
+                width: 100%;
+            }
+
+            .score-display {
+                font-size: 2.5em;
+            }
+
+            .performance {
+                font-size: 1.2em;
+            }
+
+            .instructions {
+                padding: 15px;
+            }
+
+            .instructions li {
+                font-size: 0.9em;
+            }
+
+            video {
+                width: 120px !important;
+                height: 90px !important;
+                top: 5px !important;
+                right: 5px !important;
+            }
+
+            #faceStatus {
+                top: 100px !important;
+                right: 5px !important;
+                font-size: 11px !important;
+                padding: 5px 10px !important;
+            }
+
+            .review-item {
+                padding: 12px;
+                font-size: 0.9em;
+            }
+        }
+
+        @media screen and (max-width: 480px) {
+            .container {
+                padding: 15px;
+            }
+
+            .company-name {
+                font-size: 1.5em;
+            }
+
+            .subtitle {
+                font-size: 0.9em;
+            }
+
+            .question-text {
+                font-size: 0.95em;
+            }
+
+            .option {
+                padding: 10px 12px;
+                font-size: 0.85em;
+            }
+
+            .btn {
+                padding: 10px 20px;
+                font-size: 0.9em;
+            }
+
+            .score-display {
+                font-size: 2em;
+            }
+
+            .performance {
+                font-size: 1em;
+            }
+
+            video {
+                width: 100px !important;
+                height: 75px !important;
+            }
+
+            #faceStatus {
+                font-size: 10px !important;
+                padding: 4px 8px !important;
+            }
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .company-name {
+            font-size: 2.5em;
+            font-weight: bold;
+            color: #6b46c1;
+            margin-bottom: 10px;
+        }
+
+        .subtitle {
+            color: #666;
+            font-size: 1.2em;
+        }
+
+        .quiz-section {
+            display: none;
+        }
+
+        .quiz-section.active {
+            display: block;
+        }
+
+        .question-card {
+            background: #f8f9fa;
+            border-radius: 15px;
+            padding: 25px;
+            margin-bottom: 20px;
+            border-left: 5px solid #6b46c1;
+        }
+
+        .question-number {
+            color: #6b46c1;
+            font-weight: bold;
+            font-size: 0.9em;
+            margin-bottom: 10px;
+        }
+
+        .question-text {
+            font-size: 1.2em;
+            color: #333;
+            margin-bottom: 20px;
+            font-weight: 500;
+        }
+
+        .options {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .option {
+            background: white;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            padding: 15px 20px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 1em;
+        }
+
+        .option:hover {
+            border-color: #6b46c1;
+            transform: translateX(5px);
+            box-shadow: 0 5px 15px rgba(107, 70, 193, 0.2);
+        }
+
+        .option.selected {
+            background: #6b46c1;
+            color: white;
+            border-color: #6b46c1;
+        }
+
+        .option.correct {
+            background: #10b981;
+            color: white;
+            border-color: #10b981;
+        }
+
+        .option.incorrect {
+            background: #ef4444;
+            color: white;
+            border-color: #ef4444;
+        }
+
+        .btn {
+            background: #6b46c1;
+            color: white;
+            border: none;
+            border-radius: 10px;
+            padding: 15px 40px;
+            font-size: 1.1em;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-top: 20px;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(107, 70, 193, 0.4);
+        }
+
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .progress-bar {
+            background: #e0e0e0;
+            height: 10px;
+            border-radius: 10px;
+            margin-bottom: 30px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            background: #6b46c1;
+            height: 100%;
+            transition: width 0.3s ease;
+            border-radius: 10px;
+        }
+
+        .progress-text {
+            text-align: center;
+            color: #666;
+            margin-bottom: 10px;
+            font-weight: 500;
+        }
+
+        .results {
+            text-align: center;
+        }
+
+        .score-display {
+            font-size: 4em;
+            font-weight: bold;
+            color: #6b46c1;
+            margin: 20px 0;
+        }
+
+        .performance {
+            font-size: 1.5em;
+            color: #333;
+            margin: 20px 0;
+        }
+
+        .answer-review {
+            text-align: left;
+            margin-top: 30px;
+        }
+
+        .review-item {
+            background: #f8f9fa;
+            border-radius: 10px;
+            padding: 15px;
+            margin-bottom: 15px;
+        }
+
+        .review-question {
+            font-weight: bold;
+            color: #333;
+            margin-bottom: 8px;
+        }
+
+        .review-answer {
+            color: #666;
+            margin-bottom: 5px;
+        }
+
+        .review-answer.correct {
+            color: #10b981;
+        }
+
+        .review-answer.incorrect {
+            color: #ef4444;
+        }
+
+        .start-screen {
+            text-align: center;
+        }
+
+        .instructions {
+            background: #f8f9fa;
+            border-radius: 15px;
+            padding: 25px;
+            margin: 30px 0;
+            text-align: left;
+        }
+
+        .instructions h3 {
+            color: #6b46c1;
+            margin-bottom: 15px;
+        }
+
+        .instructions ul {
+            list-style-position: inside;
+            color: #666;
+            line-height: 1.8;
+        }
+
+        .instructions li {
+            margin-bottom: 8px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <div class="company-name">STACKO</div>
+            <div class="subtitle">Windows Shortcut Keys Quiz</div>
+        </div>
+
+        <!-- Start Screen -->
+        <div id="startScreen" class="quiz-section active">
+            <div class="start-screen">
+                <div class="instructions">
+                    <h3>📋 Instructions</h3>
+                    <ul>
+                        <li>This quiz contains 20 questions about Windows shortcut keys</li>
+                        <li>Each question has 4 options - select the correct answer</li>
+                        <li>Click "Next Question" to proceed to the next question</li>
+                        <li>Your score will be displayed at the end</li>
+                        <li>You can review all your answers after completion</li>
+                        <li><strong>⚠️ Camera access is required - your face must be visible throughout the quiz</strong></li>
+                        <li><strong>⚠️ The quiz will automatically lock if your face is not detected</strong></li>
+                    </ul>
+                </div>
+                <button class="btn" onclick="startQuiz()">Start Quiz</button>
+            </div>
+        </div>
+
+        <!-- Quiz Screen -->
+        <div id="quizScreen" class="quiz-section">
+            <div class="progress-text">
+                <span id="currentQuestion">1</span> of <span id="totalQuestions">20</span>
+            </div>
+            <div class="progress-bar">
+                <div class="progress-fill" id="progressFill" style="width: 10%"></div>
+            </div>
+
+            <div id="questionContainer"></div>
+
+            <button class="btn" id="nextBtn" onclick="nextQuestion()" disabled>Next Question</button>
+        </div>
+
+        <!-- Results Screen -->
+        <div id="resultsScreen" class="quiz-section">
+            <div class="results">
+                <h2>🎉 Quiz Completed!</h2>
+                <div class="score-display" id="scoreDisplay">0/20</div>
+                <div class="performance" id="performanceText"></div>
+                <div class="answer-review" id="answerReview"></div>
+                <button class="btn" onclick="restartQuiz()">Restart Quiz</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Prevent user from leaving the quiz once started
+        let quizStarted = false;
+        let quizCompleted = false;
+        let video;
+        let canvas;
+        let faceDetectionInterval;
+        let noFaceDetectedCount = 0;
+        const MAX_NO_FACE_COUNT = 2; // Allow only 2 consecutive checks without face before locking (6 seconds)
+
+        window.addEventListener('beforeunload', function (e) {
+            if (quizStarted && !quizCompleted) {
+                e.preventDefault();
+                e.returnValue = '';
+                return '';
+            }
+        });
+
+        // Detect when user leaves the page (tab switch, minimize, etc.)
+        document.addEventListener('visibilitychange', function() {
+            if (document.hidden && quizStarted && !quizCompleted) {
+                // User left the page - lock the quiz
+                lockQuiz('You left the quiz window.');
+            }
+        });
+
+        // Check if quiz is locked on page load
+        window.addEventListener('load', function() {
+            if (localStorage.getItem('quizLocked') === 'true') {
+                showLockedScreen();
+            }
+        });
+
+        // Function to lock the quiz
+        function lockQuiz(reason) {
+            localStorage.setItem('quizLocked', 'true');
+            localStorage.setItem('lockTime', new Date().toISOString());
+            localStorage.setItem('lockReason', reason);
+            quizCompleted = true;
+            
+            // Stop face detection
+            if (faceDetectionInterval) {
+                clearInterval(faceDetectionInterval);
+            }
+            
+            // Stop camera
+            if (video && video.srcObject) {
+                video.srcObject.getTracks().forEach(track => track.stop());
+            }
+            
+            alert(`Quiz Locked! ${reason}`);
+            window.close();
+            
+            document.body.innerHTML = `
+                <div style="display: flex; justify-content: center; align-items: center; height: 100vh; background: #6b46c1; color: white; font-family: Arial, sans-serif; text-align: center; padding: 20px;">
+                    <div>
+                        <h1 style="font-size: 3em; margin-bottom: 20px;">🔒 Quiz Locked</h1>
+                        <p style="font-size: 1.5em; margin-bottom: 20px;">${reason}</p>
+                        <p style="font-size: 1.2em;">The quiz has been automatically closed and cannot be retaken.</p>
+                        <p style="font-size: 1em; margin-top: 30px; opacity: 0.8;">Contact your administrator if you believe this was an error.</p>
+                    </div>
+                </div>
+            `;
+        }
+
+        // Function to show locked screen
+        function showLockedScreen() {
+            const lockTime = localStorage.getItem('lockTime');
+            const lockReason = localStorage.getItem('lockReason') || 'Quiz was previously locked';
+            document.body.innerHTML = `
+                <div style="display: flex; justify-content: center; align-items: center; height: 100vh; background: #6b46c1; color: white; font-family: Arial, sans-serif; text-align: center; padding: 20px;">
+                    <div>
+                        <h1 style="font-size: 3em; margin-bottom: 20px;">🔒 Quiz Locked</h1>
+                        <p style="font-size: 1.5em; margin-bottom: 20px;">${lockReason}</p>
+                        <p style="font-size: 1.2em;">You cannot retake the quiz.</p>
+                        <p style="font-size: 0.9em; margin-top: 30px; opacity: 0.8;">Locked at: ${new Date(lockTime).toLocaleString()}</p>
+                        <button onclick="localStorage.clear(); location.reload();" style="margin-top: 30px; padding: 15px 30px; background: white; color: #6b46c1; border: none; border-radius: 10px; font-size: 1em; cursor: pointer; font-weight: bold;">Reset (Admin Only)</button>
+                    </div>
+                </div>
+            `;
+        }
+
+        // Initialize camera and face detection
+        async function initializeFaceDetection() {
+            try {
+                // Create video element for camera feed
+                video = document.createElement('video');
+                video.setAttribute('autoplay', '');
+                video.setAttribute('playsinline', '');
+                video.style.position = 'fixed';
+                video.style.top = '10px';
+                video.style.right = '10px';
+                video.style.width = '200px';
+                video.style.height = '150px';
+                video.style.border = '3px solid #6b46c1';
+                video.style.borderRadius = '10px';
+                video.style.zIndex = '1000';
+                video.style.objectFit = 'cover';
+                
+                // Create canvas for face detection
+                canvas = document.createElement('canvas');
+                
+                // Request camera access
+                const stream = await navigator.mediaDevices.getUserMedia({ 
+                    video: { 
+                        width: { ideal: 640 },
+                        height: { ideal: 480 }
+                    } 
+                });
+                
+                video.srcObject = stream;
+                document.body.appendChild(video);
+                
+                // Wait for video to be ready
+                await new Promise(resolve => {
+                    video.onloadedmetadata = () => {
+                        video.play();
+                        resolve();
+                    };
+                });
+                
+                // Start face detection
+                startFaceDetection();
+                
+            } catch (error) {
+                alert('Camera access is required for this quiz. Please enable camera permissions and reload the page.');
+                lockQuiz('Camera access denied.');
+            }
+        }
+
+        // Face detection using improved motion and presence detection
+        function startFaceDetection() {
+            canvas.width = video.videoWidth;
+            canvas.height = video.videoHeight;
+            const ctx = canvas.getContext('2d');
+            let previousImageData = null;
+            
+            // Add status indicator
+            const statusDiv = document.createElement('div');
+            statusDiv.id = 'faceStatus';
+            statusDiv.style.position = 'fixed';
+            statusDiv.style.top = '170px';
+            statusDiv.style.right = '10px';
+            statusDiv.style.background = '#10b981';
+            statusDiv.style.color = 'white';
+            statusDiv.style.padding = '8px 15px';
+            statusDiv.style.borderRadius = '5px';
+            statusDiv.style.fontSize = '14px';
+            statusDiv.style.fontWeight = 'bold';
+            statusDiv.style.zIndex = '1000';
+            statusDiv.textContent = '✓ Face Detected';
+            document.body.appendChild(statusDiv);
+            
+            // Check for face every 3 seconds
+            faceDetectionInterval = setInterval(() => {
+                if (!quizStarted || quizCompleted) return;
+                
+                ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+                const imageData = ctx.getImageData(0, 0, canvas.width, canvas.height);
+                
+                // Improved detection algorithm
+                let pixelSum = 0;
+                let nonBlackPixels = 0;
+                let centerRegionActivity = 0;
+                
+                // Calculate center region (where face is likely to be)
+                const centerX = canvas.width / 2;
+                const centerY = canvas.height / 2;
+                const centerRadius = Math.min(canvas.width, canvas.height) / 3;
+                
+                for (let y = 0; y < canvas.height; y++) {
+                    for (let x = 0; x < canvas.width; x++) {
+                        const i = (y * canvas.width + x) * 4;
+                        const r = imageData.data[i];
+                        const g = imageData.data[i + 1];
+                        const b = imageData.data[i + 2];
+                        
+                        const brightness = (r + g + b) / 3;
+                        pixelSum += brightness;
+                        
+                        // Count non-black pixels (indicating presence)
+                        if (brightness > 20) {
+                            nonBlackPixels++;
+                        }
+                        
+                        // Check center region activity
+                        const distFromCenter = Math.sqrt(Math.pow(x - centerX, 2) + Math.pow(y - centerY, 2));
+                        if (distFromCenter < centerRadius && brightness > 30) {
+                            centerRegionActivity++;
+                        }
+                    }
+                }
+                
+                const totalPixels = canvas.width * canvas.height;
+                const averageBrightness = pixelSum / totalPixels;
+                const presenceRatio = nonBlackPixels / totalPixels;
+                const centerActivity = centerRegionActivity / (Math.PI * centerRadius * centerRadius);
+                
+                // Stricter detection criteria - face must be clearly visible
+                const isFaceDetected = (
+                    averageBrightness > 40 && averageBrightness < 230 && // Good lighting range
+                    presenceRatio > 0.5 && // At least 50% of frame has content
+                    centerActivity > 0.6 // Strong activity in center region (face area)
+                );
+                
+                // Check for presence in frame (not requiring motion)
+                let hasPresence = true;
+                if (previousImageData) {
+                    let diff = 0;
+                    for (let i = 0; i < imageData.data.length; i += 40) { // Sample every 10th pixel
+                        diff += Math.abs(imageData.data[i] - previousImageData.data[i]);
+                    }
+                    // Check if there's any activity or continuous presence
+                    hasPresence = diff > 50 || centerActivity > 0.6;
+                }
+                
+                if (isFaceDetected && hasPresence) {
+                    noFaceDetectedCount = 0;
+                    video.style.border = '3px solid #10b981';
+                    statusDiv.style.background = '#10b981';
+                    statusDiv.textContent = '✓ Face Detected';
+                } else {
+                    noFaceDetectedCount++;
+                    video.style.border = '3px solid #ef4444';
+                    statusDiv.style.background = '#ef4444';
+                    statusDiv.textContent = `✗ No Face! (${noFaceDetectedCount}/${MAX_NO_FACE_COUNT})`;
+                    
+                    if (noFaceDetectedCount >= MAX_NO_FACE_COUNT) {
+                        statusDiv.textContent = '✗ Test Ended';
+                        lockQuiz('Your face was not visible in the camera. Test has been terminated.');
+                    }
+                }
+                
+                previousImageData = imageData;
+            }, 3000);
+        }
+
+        const questions = [
+            {
+                question: "What is the shortcut key to copy selected text or files?",
+                options: ["Ctrl + C", "Ctrl + V", "Ctrl + X", "Ctrl + Z"],
+                correct: 0
+            },
+            {
+                question: "Which shortcut key is used to paste copied content?",
+                options: ["Ctrl + X", "Ctrl + C", "Ctrl + V", "Ctrl + P"],
+                correct: 2
+            },
+            {
+                question: "What does Ctrl + Z do?",
+                options: ["Redo", "Save", "Undo", "Close"],
+                correct: 2
+            },
+            {
+                question: "Which shortcut opens the Task Manager?",
+                options: ["Ctrl + Alt + Del", "Ctrl + Shift + Esc", "Alt + F4", "Win + X"],
+                correct: 1
+            },
+            {
+                question: "What is the shortcut to open File Explorer?",
+                options: ["Win + D", "Win + E", "Win + R", "Win + L"],
+                correct: 1
+            },
+            {
+                question: "Which shortcut minimizes all windows and shows the desktop?",
+                options: ["Win + M", "Win + D", "Alt + Tab", "Win + Home"],
+                correct: 1
+            },
+            {
+                question: "What does Alt + F4 do?",
+                options: ["Minimize window", "Maximize window", "Close active window", "Switch windows"],
+                correct: 2
+            },
+            {
+                question: "Which shortcut is used to lock your computer?",
+                options: ["Win + L", "Ctrl + L", "Alt + L", "Win + P"],
+                correct: 0
+            },
+            {
+                question: "What is the shortcut to take a screenshot of the entire screen?",
+                options: ["Alt + Print Screen", "Print Screen", "Win + Shift + S", "Ctrl + Print Screen"],
+                correct: 1
+            },
+            {
+                question: "Which shortcut opens the Run dialog box?",
+                options: ["Win + E", "Win + R", "Win + X", "Ctrl + R"],
+                correct: 1
+            },
+            {
+                question: "What does Ctrl + A do?",
+                options: ["Select all", "Save all", "Close all", "Copy all"],
+                correct: 0
+            },
+            {
+                question: "Which shortcut is used to switch between open applications?",
+                options: ["Ctrl + Tab", "Alt + Tab", "Win + Tab", "Shift + Tab"],
+                correct: 1
+            },
+            {
+                question: "What is the shortcut to open Settings in Windows?",
+                options: ["Win + S", "Win + I", "Win + P", "Ctrl + I"],
+                correct: 1
+            },
+            {
+                question: "Which shortcut is used to cut selected text or files?",
+                options: ["Ctrl + C", "Ctrl + V", "Ctrl + X", "Ctrl + D"],
+                correct: 2
+            },
+            {
+                question: "What does Ctrl + S do?",
+                options: ["Search", "Select", "Save", "Screenshot"],
+                correct: 2
+            },
+            {
+                question: "Which shortcut opens the search function in Windows?",
+                options: ["Win + F", "Win + S", "Ctrl + F", "Alt + S"],
+                correct: 1
+            },
+            {
+                question: "What is the shortcut to refresh the current page or window?",
+                options: ["F4", "F5", "F6", "F7"],
+                correct: 1
+            },
+            {
+                question: "Which shortcut is used to rename a selected file or folder?",
+                options: ["F1", "F2", "F3", "F4"],
+                correct: 1
+            },
+            {
+                question: "What does Ctrl + P do in most applications?",
+                options: ["Paste", "Print", "Preview", "Properties"],
+                correct: 1
+            },
+            {
+                question: "Which shortcut opens a new window in File Explorer?",
+                options: ["Ctrl + N", "Ctrl + W", "Alt + N", "Win + N"],
+                correct: 0
+            }
+        ];
+
+        let currentQuestionIndex = 0;
+        let userAnswers = [];
+        let score = 0;
+
+        async function startQuiz() {
+            // Initialize face detection before starting quiz
+            await initializeFaceDetection();
+            
+            quizStarted = true;
+            document.getElementById('startScreen').classList.remove('active');
+            document.getElementById('quizScreen').classList.add('active');
+            loadQuestion();
+        }
+
+        function loadQuestion() {
+            const question = questions[currentQuestionIndex];
+            const container = document.getElementById('questionContainer');
+            
+            container.innerHTML = `
+                <div class="question-card">
+                    <div class="question-number">Question ${currentQuestionIndex + 1}</div>
+                    <div class="question-text">${question.question}</div>
+                    <div class="options">
+                        ${question.options.map((option, index) => `
+                            <div class="option" onclick="selectOption(${index})" data-index="${index}">
+                                ${option}
+                            </div>
+                        `).join('')}
+                    </div>
+                </div>
+            `;
+
+            document.getElementById('currentQuestion').textContent = currentQuestionIndex + 1;
+            document.getElementById('totalQuestions').textContent = questions.length;
+            
+            const progress = ((currentQuestionIndex + 1) / questions.length) * 100;
+            document.getElementById('progressFill').style.width = progress + '%';
+
+            document.getElementById('nextBtn').disabled = true;
+        }
+
+        function selectOption(index) {
+            // Remove previous selection
+            document.querySelectorAll('.option').forEach(opt => {
+                opt.classList.remove('selected');
+            });
+
+            // Add selection to clicked option
+            const options = document.querySelectorAll('.option');
+            options[index].classList.add('selected');
+
+            // Store user answer
+            userAnswers[currentQuestionIndex] = index;
+
+            // Enable next button
+            document.getElementById('nextBtn').disabled = false;
+        }
+
+        function nextQuestion() {
+            currentQuestionIndex++;
+
+            if (currentQuestionIndex < questions.length) {
+                loadQuestion();
+            } else {
+                showResults();
+            }
+        }
+
+        function showResults() {
+            quizCompleted = true; // Mark quiz as completed
+            
+            // Stop face detection
+            if (faceDetectionInterval) {
+                clearInterval(faceDetectionInterval);
+            }
+            
+            // Stop camera and remove elements
+            if (video && video.srcObject) {
+                video.srcObject.getTracks().forEach(track => track.stop());
+                video.style.display = 'none';
+            }
+            
+            // Remove status indicator
+            const statusDiv = document.getElementById('faceStatus');
+            if (statusDiv) {
+                statusDiv.remove();
+            }
+            
+            // Calculate score
+            score = 0;
+            questions.forEach((question, index) => {
+                if (userAnswers[index] === question.correct) {
+                    score++;
+                }
+            });
+
+            // Hide quiz screen, show results
+            document.getElementById('quizScreen').classList.remove('active');
+            document.getElementById('resultsScreen').classList.add('active');
+
+            // Display score
+            document.getElementById('scoreDisplay').textContent = `${score}/${questions.length}`;
+
+            // Performance message
+            const percentage = (score / questions.length) * 100;
+            let performanceText = '';
+            if (percentage === 100) {
+                performanceText = '🏆 Perfect Score! You are a Windows Shortcut Master!';
+            } else if (percentage >= 80) {
+                performanceText = '🌟 Excellent! Great knowledge of Windows shortcuts!';
+            } else if (percentage >= 60) {
+                performanceText = '👍 Good job! Keep practicing to improve!';
+            } else if (percentage >= 40) {
+                performanceText = '📚 Fair! Study more shortcuts to get better!';
+            } else {
+                performanceText = '💪 Keep learning! Practice makes perfect!';
+            }
+            document.getElementById('performanceText').textContent = performanceText;
+
+            // Show answer review
+            const reviewContainer = document.getElementById('answerReview');
+            let reviewHTML = '<h3>Answer Review:</h3>';
+            
+            questions.forEach((question, index) => {
+                const userAnswer = userAnswers[index];
+                const isCorrect = userAnswer === question.correct;
+                
+                reviewHTML += `
+                    <div class="review-item">
+                        <div class="review-question">Q${index + 1}: ${question.question}</div>
+                        <div class="review-answer ${isCorrect ? 'correct' : 'incorrect'}">
+                            Your answer: ${question.options[userAnswer]} ${isCorrect ? '✓' : '✗'}
+                        </div>
+                        ${!isCorrect ? `<div class="review-answer correct">Correct answer: ${question.options[question.correct]} ✓</div>` : ''}
+                    </div>
+                `;
+            });
+
+            reviewContainer.innerHTML = reviewHTML;
+        }
+
+        function restartQuiz() {
+            // Lock the quiz after first completion
+            localStorage.setItem('quizLocked', 'true');
+            localStorage.setItem('lockTime', new Date().toISOString());
+            
+            alert('Quiz completed! This quiz is now locked and cannot be retaken.');
+            
+            document.body.innerHTML = `
+                <div style="display: flex; justify-content: center; align-items: center; height: 100vh; background: #6b46c1; color: white; font-family: Arial, sans-serif; text-align: center; padding: 20px;">
+                    <div>
+                        <h1 style="font-size: 3em; margin-bottom: 20px;">✅ Quiz Completed</h1>
+                        <p style="font-size: 1.5em; margin-bottom: 20px;">Your score: ${score}/${questions.length}</p>
+                        <p style="font-size: 1.2em;">The quiz is now locked and cannot be retaken.</p>
+                        <p style="font-size: 0.9em; margin-top: 30px; opacity: 0.8;">Completed at: ${new Date().toLocaleString()}</p>
+                    </div>
+                </div>
+            `;
+        }
+    </script>
+</body>
+</html>
